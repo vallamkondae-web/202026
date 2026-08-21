@@ -1,34 +1,50 @@
 package com.example.demo.service;
 
 import com.example.demo.model.User;
+import com.example.demo.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
+import java.util.Optional;
 
 /**
- * Service layer responsible for business logic and user retrieval.
- * Annotated with @Service so Spring manages it as a Spring Bean (Dependency Injection).
+ * Business layer that talks to the JPA repository.
  */
 @Service
 public class UserService {
 
-    // In-memory sample data store (no database needed for initial learning)
-    private final Map<Long, User> userDatabase = new HashMap<>();
+    private final UserRepository userRepository;
 
-    public UserService() {
-        // Pre-populate sample users
-        userDatabase.put(1L, new User(1L, "John", "john@gmail.com"));
-        userDatabase.put(2L, new User(2L, "Jane", "jane@example.com"));
+    // Constructor injection
+    public UserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
     }
 
-    /**
-     * Retrieve a user by their unique ID.
-     *
-     * @param id the user ID
-     * @return the User object if found, or null
-     */
+    // ----- READ -------------------------------------------------
     public User getUserById(Long id) {
-        return userDatabase.get(id);
+        return userRepository.findById(id).orElse(null);
+    }
+
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
+
+    // ----- CREATE / UPDATE / DELETE (optional) -----------------
+    public User createUser(User user) {
+        return userRepository.save(user);
+    }
+
+    public User updateUser(Long id, User updated) {
+        return userRepository.findById(id)
+                .map(existing -> {
+                    existing.setName(updated.getName());
+                    existing.setEmail(updated.getEmail());
+                    return userRepository.save(existing);
+                })
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+    }
+
+    public void deleteUser(Long id) {
+        userRepository.deleteById(id);
     }
 }
