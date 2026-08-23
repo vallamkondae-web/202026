@@ -1,27 +1,38 @@
+
 package com.example.demo.model;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 /**
  * Represents a User in our application.
  * Jackson uses the getters in this class to convert the object into JSON.
  */
+@Entity
+@Table(name = "users")
 public class User {
 
-    private Long id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id; // primary‑key column
+
     private String name;
     private String email;
 
-    // Default constructor (required by many serialization frameworks)
+    // ----- Constructors -------------------------------------------------
     public User() {
-    }
+    } // required by JPA
 
-    // Parameterized constructor to easily instantiate User objects
     public User(Long id, String name, String email) {
         this.id = id;
         this.name = name;
         this.email = email;
     }
 
-    // Getters and Setters
+    // ----- Getters / Setters -------------------------------------------
     public Long getId() {
         return id;
     }
