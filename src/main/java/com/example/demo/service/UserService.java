@@ -2,10 +2,10 @@ package com.example.demo.service;
 
 import com.example.demo.model.User;
 import com.example.demo.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Business layer that talks to the JPA repository.
@@ -14,10 +14,12 @@ import java.util.Optional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     // Constructor injection
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     // ----- READ -------------------------------------------------
@@ -29,8 +31,11 @@ public class UserService {
         return userRepository.findAll();
     }
 
-    // ----- CREATE / UPDATE / DELETE (optional) -----------------
+    // ----- CREATE / UPDATE / DELETE -----------------------------
     public User createUser(User user) {
+        if (user.getPassword() != null && !user.getPassword().isEmpty()) {
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
+        }
         return userRepository.save(user);
     }
 
@@ -39,6 +44,12 @@ public class UserService {
                 .map(existing -> {
                     existing.setName(updated.getName());
                     existing.setEmail(updated.getEmail());
+                    if (updated.getPassword() != null && !updated.getPassword().isEmpty()) {
+                        existing.setPassword(passwordEncoder.encode(updated.getPassword()));
+                    }
+                    if (updated.getRole() != null) {
+                        existing.setRole(updated.getRole());
+                    }
                     return userRepository.save(existing);
                 })
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -48,3 +59,4 @@ public class UserService {
         userRepository.deleteById(id);
     }
 }
+
